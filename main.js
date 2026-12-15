@@ -75,11 +75,16 @@ document.addEventListener('DOMContentLoaded', () => {
             const producto = {
                 id: tarjeta.querySelector('h4').innerText.trim(),
                 nombre: tarjeta.querySelector('h4').innerText.trim(),
-                precio: parseFloat(tarjeta.querySelector('.precio').innerText.replace('S/.', '').replace('S/', '').trim()),
+                precio: leerPrecio(tarjeta.querySelector('.precio').dataset.precioVenta ??
+                    tarjeta.querySelector('.precio').innerText.replace('S/.', '').replace('S/', '').trim()),
                 imagen: tarjeta.querySelector('.producto-img img').getAttribute('src'),
                 cantidad: 1
             };
 
+            if (producto.precio === null) {
+                alert('No se pudo obtener el precio del producto.');
+                return;
+            }
             agregarAlCarrito(producto);
         }
     });
@@ -96,12 +101,58 @@ document.addEventListener('DOMContentLoaded', () => {
 // CONSULTAR STOCK Y PRECIOS DESDE GOOGLE SHEETS
 // ==========================================
 
+function leerPrecio(valor) {
+    if (typeof valor !== 'number' && typeof valor !== 'string') return null;
+    if (typeof valor === 'string' && !/^\d+(?:[.,]\d{1,2})?$/.test(valor.trim())) return null;
+    const numero = Number(String(valor).trim().replace(',', '.'));
+    if (!Number.isFinite(numero) || numero <= 0) return null;
+    const precio = Math.round(numero * 100) / 100;
+    return precio > 0 ? precio : null;
+}
+
+function calcularPrecioOferta(info) {
+    const original = leerPrecio(info.precio);
+    if (original === null) return null;
+    const descuento = leerPrecio(info.precio_descuento ?? info.Precio_Descuento ?? info.precioDescuento);
+    const activo = info.oferta_activa ?? info.Oferta_Activa ?? info.ofertaActiva;
+    const habilitada = activo === true || ['true','verdadero','sí','si','1'].includes(String(activo).trim().toLowerCase());
+    const oferta = habilitada && descuento !== null && descuento < original;
+    return { original, precio: oferta ? descuento : original, oferta,
+        porcentaje: oferta ? Math.floor((original - descuento) * 100 / original + 1e-9) : 0 };
+}
+
+function mostrarPrecio(elemento, datos) {
+    elemento.dataset.precioVenta = String(datos.precio);
+    elemento.replaceChildren();
+    if (!datos.oferta) {
+        elemento.textContent = 'S/. ' + datos.precio.toFixed(2);
+        return;
+    }
+    const anterior = document.createElement('del');
+    anterior.className = 'precio-original';
+    anterior.textContent = 'S/. ' + datos.original.toFixed(2);
+    const actual = document.createElement('span');
+    actual.className = 'precio-oferta';
+    actual.textContent = 'S/. ' + datos.precio.toFixed(2);
+    elemento.append(anterior, actual);
+    if (datos.porcentaje > 0) {
+        const etiqueta = document.createElement('span');
+        etiqueta.className = 'etiqueta-oferta';
+        etiqueta.textContent = '-' + datos.porcentaje + '%';
+        elemento.appendChild(etiqueta);
+    }
+}
+
 async function sincronizarStockDesdeGoogleSheets() {
-    if (!URL_API_GOOGLE_SHEETS || URL_API_GOOGLE_SHEETS.includes("PEGA_AQUI")) return;
+    if (!URL_API_GOOGLE_SHEETS || URL_API_GOOGLE_SHEETS.includes("PEGA_AQUI")) return null;
 
     try {
-        const respuesta = await fetch(URL_API_GOOGLE_SHEETS);
+        const respuesta = await fetch(URL_API_GOOGLE_SHEETS, { cache: 'no-store' });
+        if (!respuesta.ok) throw new Error('HTTP ' + respuesta.status);
         const dataSheets = await respuesta.json();
+        if (!dataSheets || typeof dataSheets !== 'object' || Array.isArray(dataSheets)) {
+            throw new Error('Respuesta de inventario inválida');
+        }
 
         const productos = document.querySelectorAll('.producto-card');
         productos.forEach(card => {
@@ -118,15 +169,24 @@ async function sincronizarStockDesdeGoogleSheets() {
                 const infoProducto = dataSheets[titulo];
 
                 // 1. Actualizar Precio
-                if (infoProducto.precio !== undefined && infoProducto.precio !== "" && precioElemento) {
-                    const nuevoPrecio = parseFloat(infoProducto.precio);
-                    precioElemento.innerText = `S/. ${nuevoPrecio.toFixed(2)}`;
+                const datosPrecio = calcularPrecioOferta(infoProducto);
+                if (datosPrecio && precioElemento) {
+                    mostrarPrecio(precioElemento, datosPrecio);
                 }
 
                 // 2. Actualizar Stock
                 if (stockSpan && infoProducto.stock !== undefined) {
                     const stockDisponible = parseInt(infoProducto.stock);
+                    if (!Number.isFinite(stockDisponible)) return;
                     stockSpan.innerText = stockDisponible;
+                    if (stockDisponible > 0 && boton && boton.disabled) {
+                        boton.disabled = false;
+                        boton.innerText = "Agregar al carrito";
+                        boton.style.backgroundColor = "";
+                        boton.style.color = "";
+                        boton.style.cursor = "";
+                        tagContainer?.querySelector('.tag-agotado')?.remove();
+                    }
 
                     if (stockDisponible <= 0 && boton) {
                         boton.disabled = true;
@@ -148,9 +208,51 @@ async function sincronizarStockDesdeGoogleSheets() {
                 }
             }
         });
+
+        // Mantener actualizado también el carrito guardado en localStorage.
+        let cambioPrecio = false;
+        carrito.forEach(item => {
+            const info = Object.hasOwn(dataSheets, item.id) ? dataSheets[item.id] : null;
+            const datos = info ? calcularPrecioOferta(info) : null;
+            if (datos && item.precio !== datos.precio) {
+                item.precio = datos.precio;
+                cambioPrecio = true;
+            }
+        });
+        if (cambioPrecio) guardarYActualizar();
+        return { inventario: dataSheets, cambioPrecio };
     } catch (error) {
         console.error("Error al consultar Google Sheets:", error);
+        return null;
     }
+}
+
+async function verificarCarritoAntesDePedir() {
+    if (!carrito.length) {
+        alert('Tu carrito está vacío.');
+        return false;
+    }
+    const resultado = await sincronizarStockDesdeGoogleSheets();
+    if (!resultado) {
+        alert('No se pudieron verificar los precios y el stock. Intenta nuevamente.');
+        return false;
+    }
+    for (const item of carrito) {
+        const info = Object.hasOwn(resultado.inventario, item.id) ? resultado.inventario[item.id] : null;
+        const stock = info && info.stock !== '' && info.stock != null ? Number(info.stock) : NaN;
+        if (!info || !calcularPrecioOferta(info) || !Number.isInteger(stock) ||
+            !Number.isInteger(item.cantidad) || item.cantidad <= 0 || stock < item.cantidad) {
+            alert('Revisa la disponibilidad de: ' + item.nombre + '.');
+            return false;
+        }
+    }
+    if (resultado.cambioPrecio) {
+        alert('Los precios se actualizaron. Revisa el total del carrito antes de confirmar.');
+        document.getElementById('modal-checkout')?.classList.remove('active');
+        document.getElementById('modal-carrito')?.classList.add('active');
+        return false;
+    }
+    return true;
 }
 
 // ==========================================
@@ -184,6 +286,7 @@ function agregarAlCarrito(productoNuevo) {
     const existe = carrito.find(item => item.id === productoNuevo.id);
 
     if (existe) {
+        existe.precio = productoNuevo.precio;
         existe.cantidad += 1;
     } else {
         carrito.push(productoNuevo);
@@ -267,6 +370,8 @@ async function enviarPedidoWhatsApp() {
     const pagoChecked = document.querySelector('input[name="pago"]:checked');
     const metodoPago = pagoChecked ? pagoChecked.value : "No seleccionado";
 
+    if (!await verificarCarritoAntesDePedir()) return;
+
     // Actualizar stock en Google Sheets
     if (URL_API_GOOGLE_SHEETS) {
         try {
@@ -335,6 +440,8 @@ async function pagarConMercadoPago() {
         alert("Por favor completa los campos obligatorios de envío (Nombre, DNI, Teléfono, Dirección y Distrito).");
         return;
     }
+
+    if (!await verificarCarritoAntesDePedir()) return;
 
     // Actualizar stock en Google Sheets
     if (URL_API_GOOGLE_SHEETS) {
