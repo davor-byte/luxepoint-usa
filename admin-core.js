@@ -1,0 +1,16 @@
+/* Funciones puras compartidas por el panel, pruebas y exportación. */
+(function(root){
+  'use strict';
+  const cents=v=>Math.round(Number(v)*100);
+  const money=n=>new Intl.NumberFormat('es-PE',{style:'currency',currency:'PEN'}).format(n);
+  const efectivo=p=>Number(p.oferta_activa?p.precio_descuento:p.precio);
+  const conocido=v=>v!==null&&v!==undefined&&v!==''&&Number.isFinite(Number(v))&&Number(v)>=0;
+  function mesPeru(){return new Intl.DateTimeFormat('en-CA',{year:'numeric',month:'2-digit',timeZone:'America/Lima'}).formatToParts(new Date()).filter(x=>['year','month'].includes(x.type)).map(x=>x.value).join('-');}
+  function limitesMes(mes){if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes))throw Error('Selecciona un mes válido.');const [y,m]=mes.split('-').map(Number);if(y<2000||y>2100)throw Error('Selecciona un año válido.');return [new Date(Date.UTC(y,m-1,1,5)).toISOString(),new Date(Date.UTC(y,m,1,5)).toISOString()];}
+  function precios(p){if(!Number.isFinite(Number(p.precio))||Number(p.precio)<=0)throw Error(p.nombre+': precio normal inválido.');if(p.precio_descuento!==null&&(!Number.isFinite(Number(p.precio_descuento))||Number(p.precio_descuento)<=0||Number(p.precio_descuento)>=Number(p.precio)))throw Error(p.nombre+': la oferta debe ser menor al precio normal.');if(p.oferta_activa&&p.precio_descuento===null)throw Error(p.nombre+': indica precio de oferta.');return p;}
+  function lote(productos,ids,normal,oferta,accion){if(!ids.size)throw Error('Selecciona al menos un producto.');if(normal===''&&oferta===''&&accion==='igual')throw Error('Indica un cambio.');return productos.filter(p=>ids.has(p.id)).map(p=>{const v=precios({...p,precio:normal===''?p.precio:Number(normal),precio_descuento:accion==='quitar'?null:oferta===''?p.precio_descuento:Number(oferta),oferta_activa:accion==='activar'?true:accion==='quitar'?false:p.oferta_activa});return {id:p.id,precio:v.precio,precio_descuento:v.precio_descuento,oferta_activa:v.oferta_activa,anterior:{precio:p.precio,precio_descuento:p.precio_descuento,oferta_activa:p.oferta_activa}};});}
+  const pagos=new Set(['pagado','enviado','entregado']);
+  function resumen(rows){let ventas=0,bruto=0,ingresosConCosto=0,faltantes=0,confirmados=0,pendientes=0;const top=new Map();for(const p of rows){if(p.estado==='pendiente')pendientes++;if(!pagos.has(p.estado))continue;confirmados++;ventas+=cents(p.total);for(const i of p.items){const n=Number(i.cantidad),ingreso=cents(i.precio)*n;if(conocido(i.costo_unitario)){ingresosConCosto+=ingreso;bruto+=ingreso-cents(i.costo_unitario)*n;}else faltantes+=n;const key=i.id||i.nombre;const a=top.get(key)||{nombre:i.nombre,unidades:0,ventas:0};a.unidades+=n;a.ventas+=ingreso;top.set(key,a);}}return {ventas:ventas/100,bruto:bruto/100,ingresosConCosto:ingresosConCosto/100,faltantes,confirmados,pendientes,top:[...top.values()].sort((a,b)=>b.unidades-a.unidades||b.ventas-a.ventas).map(i=>({...i,ventas:i.ventas/100}))};}
+  const estados={pendiente:['pagado','cancelado'],pagado:['enviado','entregado'],enviado:['entregado'],entregado:[],cancelado:[]};
+  const api={money,efectivo,conocido,mesPeru,limitesMes,precios,lote,resumen,estados};if(typeof module!=='undefined')module.exports=api;else root.LPAdmin=api;
+})(typeof window!=='undefined'?window:globalThis);
