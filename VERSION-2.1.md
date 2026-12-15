@@ -12,3 +12,6 @@
 Abrir dos pestañas del catálogo; cambiar un producto desde administración y comprobar la segunda sin recargar. No probar pedidos reales en Cloudflare. Simular cambio de versión HTML y verificar que la navegación se restaura. 
 ## Reversión
 Respaldo Git: respaldo-antes-2-1-2026. Restaurar archivos desde ese commit si es necesario; para desactivar la publicación de las tablas, `ALTER PUBLICATION supabase_realtime DROP TABLE public.productos, public.categorias;` (solo si no hay otros consumidores).
+
+## Configuración aplicada
+La publicación existente se amplió mediante `ALTER PUBLICATION supabase_realtime ADD TABLE public.productos, public.categorias;`. No se recreó la publicación ni se cambiaron las políticas. Se comprobó la conexión Realtime y la sincronización mediante `node tests/sync.test.cjs`.
