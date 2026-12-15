@@ -7,7 +7,7 @@
     <title>LuxePoint USA | Navidad con Estilo</title>
     <meta name="description" content="Descubre la colección de fiestas de LuxePoint USA: carteras, perfumes, relojes, termos y zapatillas.">
     <link rel="stylesheet" href="css/styles.css?v=5">
-    <link rel="stylesheet" href="css/navidad.css?v=1">
+    <link rel="stylesheet" href="css/navidad.css?v=2">
     <!-- Iconos de FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- SDK Mercado Pago -->
@@ -32,6 +32,18 @@
     </div>
 </div>
 <body class="edicion-navidad">
+    <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;overflow:hidden">
+      <defs>
+        <filter id="logo-navidad-dorado" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <!-- El blanco se vuelve transparente; se mantiene la silueta del logo original. -->
+          <feColorMatrix in="SourceGraphic" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.2126 -0.7152 -0.0722 0 1" result="silueta"/>
+          <feComponentTransfer in="silueta" result="contraste"><feFuncA type="linear" slope="3.5" intercept="0"/></feComponentTransfer>
+          <feComposite in="contraste" in2="SourceAlpha" operator="in" result="mascara"/>
+          <feFlood flood-color="#e9cb8e" result="dorado"/>
+          <feComposite in="dorado" in2="mascara" operator="in"/>
+        </filter>
+      </defs>
+    </svg>
 
     <!-- BARRA DE NAVEGACIÓN (NAVBAR LIMPIA) -->
     <div class="navidad-cinta"><span aria-hidden="true">✦</span> EDICIÓN DE FIESTAS 2026 <span aria-hidden="true">✦</span> <a href="#novedades" data-filtro-categoria="ofertas">Descubre las ofertas</a></div>
