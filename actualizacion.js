@@ -7,18 +7,25 @@ function avisarActualizacion(texto){
  clearTimeout(avisoTimer);aviso.textContent=texto;aviso.hidden=false;
  avisoTimer=setTimeout(()=>{aviso.hidden=true;},8000);
 }
-function firmaPagina(doc){
- // Capturar antes de renderizar el catálogo, y comparar contra el HTML realmente desplegado.
- // Ignorar scripts de analítica inyectados por Cloudflare y atributos de ejecución del navegador.
- const raiz=doc.documentElement.cloneNode(true);
- raiz.querySelectorAll('script[data-cf-beacon],script[src*="static.cloudflareinsights.com"]').forEach(n=>n.remove());
- const contenido=raiz.outerHTML;
+function hashVersion(contenido){
  let h=2166136261;for(let i=0;i<contenido.length;i++){h^=contenido.charCodeAt(i);h=Math.imul(h,16777619);}
  return (h>>>0).toString(16).padStart(8,'0');
 }
+function firmaPagina(doc){
+ // Comparar exclusivamente recursos y versión estáticos, no el DOM vivo del navegador.
+ const version=doc.querySelector('meta[name="luxepoint-version"]')?.getAttribute('content')||'';
+ const recursos=[...doc.querySelectorAll('link[rel="stylesheet"][href],script[src]')].map(n=>n.getAttribute('src')||n.getAttribute('href')).filter(s=>s&&!/^(?:[a-z]+:|\/\/)/i.test(s));
+ return hashVersion(JSON.stringify([version,recursos]));
+}
+function huellaPublicada(doc){
+ // Las dos huellas de contenido se obtienen de HTML del servidor, nunca de la página renderizada.
+ const raiz=doc.documentElement.cloneNode(true);
+ raiz.querySelectorAll('script[data-cf-beacon],script[src*="static.cloudflareinsights.com"]').forEach(n=>n.remove());
+ return hashVersion(raiz.outerHTML);
+}
 function leerVistaPendiente(){try{return JSON.parse(sessionStorage.getItem(CLAVE_VISTA)||'null');}catch{return null;}}
 function restaurarVistaActualizada(firma){
- const saved=leerVistaPendiente();if(!saved||saved.destino!==firma)return false;
+ const saved=leerVistaPendiente();if(!saved||saved.firma!==firma||new URL(location.href).searchParams.get('_lpv')!==saved.destino)return false;
  try{sessionStorage.removeItem(CLAVE_VISTA);}catch{}
  try{const u=new URL(location.href);u.searchParams.delete('_lpv');history.replaceState(null,'',u.href);}catch{}
  categoriaActual=Object.hasOwn(nombresCategorias,saved.categoria)?saved.categoria:'todos';
@@ -27,9 +34,9 @@ function restaurarVistaActualizada(firma){
  if($('solo-stock'))$('solo-stock').checked=!!saved.stock;
  aplicarFiltroCategoria();requestAnimationFrame(()=>window.scrollTo(0,Number(saved.scroll)||0));return true;
 }
-function guardarVistaActualizada(firma){
+function guardarVistaActualizada(version){
  const sec=$('novedades');
- const payload={destino:firma,fecha:Date.now(),categoria:categoriaActual,abierto:!!sec&&getComputedStyle(sec).display!=='none',consulta:$('buscar-catalogo')?.value||'',max:$('max-precio')?.value||'',orden:$('orden-catalogo')?.value||'original',stock:!!$('solo-stock')?.checked,scroll:window.scrollY};
+ const payload={destino:version.clave,firma:version.firma,fecha:Date.now(),categoria:categoriaActual,abierto:!!sec&&getComputedStyle(sec).display!=='none',consulta:$('buscar-catalogo')?.value||'',max:$('max-precio')?.value||'',orden:$('orden-catalogo')?.value||'original',stock:!!$('solo-stock')?.checked,scroll:window.scrollY};
  try{sessionStorage.setItem(CLAVE_VISTA,JSON.stringify(payload));return true;}catch{return false;}
 }
 function checkoutOcupado(){return enviando||!!$('modal-checkout')?.classList.contains('active');}
@@ -39,14 +46,14 @@ function navegacionOcupada(){
 }
 function iniciarActualizaciones(firmaInicial){
  if(tareaActualizacion)return;
- let refrescando=false,pendiente=false,debounce=null,verificando=false,versionPendiente=null,recargando=false,cliente=null,canal=null;
+ let refrescando=false,pendiente=false,debounce=null,verificando=false,versionPendiente=null,huellaInicialRemota=null,recargando=false,cliente=null,canal=null;
  const ejecutarRecarga=()=>{
   if(!versionPendiente||recargando||document.hidden||navegacionOcupada()||refrescando)return false;
   const intento=leerVistaPendiente();
   // Evita bucles si la caché del servidor todavía entrega el HTML anterior.
-  if(intento?.destino===versionPendiente&&Date.now()-intento.fecha<90000)return false;
+  if(intento?.destino===versionPendiente.clave&&Date.now()-intento.fecha<90000)return false;
   if(!guardarVistaActualizada(versionPendiente)){avisarActualizacion('Hay una nueva versión disponible. Actualiza cuando te convenga.');return false;}
-  recargando=true;const u=new URL(location.href);u.searchParams.set('_lpv',versionPendiente);location.replace(u.href);return true;
+  recargando=true;const u=new URL(location.href);u.searchParams.set('_lpv',versionPendiente.clave);location.replace(u.href);return true;
  };
  async function refrescar(){
   if(document.hidden||checkoutOcupado()||refrescando){pendiente=true;return;}
@@ -81,8 +88,9 @@ function iniciarActualizaciones(firmaInicial){
    if(!res.ok)return;
    const doc=new DOMParser().parseFromString(await res.text(),'text/html');
    if(!doc.querySelector('meta[name="luxepoint-version"]')||!doc.querySelector('#contenedor-productos'))return;
-   const firma=firmaPagina(doc);
-   versionPendiente=firma===firmaInicial?null:firma;
+   const firma=firmaPagina(doc),huella=huellaPublicada(doc);
+   if(huellaInicialRemota===null)huellaInicialRemota=huella;
+   versionPendiente=firma!==firmaInicial||huella!==huellaInicialRemota?{firma,clave:huella}:null;
    ejecutarRecarga();
   }catch(error){/* El catálogo sigue funcionando aunque falle la comprobación de versión. */}
   finally{clearTimeout(timeout);verificando=false;}
