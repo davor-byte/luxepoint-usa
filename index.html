@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Luxepoint USA | Elegancia Urbana Premium</title>
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/styles.css?v=4">
     <!-- Iconos de FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- SDK Mercado Pago -->
@@ -35,15 +35,15 @@
     <header class="navbar">
         <div class="nav-left">
             <div class="menu-hamburguesa">
-                <i class="fa-solid fa-bars icon-menu"></i>
-                <div class="dropdown-categorias">
-                    <a href="#novedades" onclick="filtrarCategoria('todos')">Todas las Colecciones</a>
-                    <a href="#novedades" onclick="filtrarCategoria('carteras')">Carteras</a>
-                    <a href="#novedades" onclick="filtrarCategoria('perfumes')">Perfumes Hombre</a>
-                    <a href="#novedades" onclick="filtrarCategoria('perfumes_mujer')">Perfumes Mujer</a>
-                    <a href="#novedades" onclick="filtrarCategoria('relojes')">Relojes</a>
-                    <a href="#novedades" onclick="filtrarCategoria('termos')">Termos</a>
-                    <a href="#novedades" onclick="filtrarCategoria('zapatillas')">Zapatillas</a>
+                <button type="button" class="icon-menu" id="menu-categorias-btn" aria-label="Abrir menú de categorías" aria-expanded="false" aria-controls="menu-categorias-lista"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
+                <div class="dropdown-categorias" id="menu-categorias-lista">
+                    <a href="#novedades" data-filtro-categoria="todos">Todas las Colecciones</a>
+                    <a href="#novedades" data-filtro-categoria="carteras">Carteras</a>
+                    <a href="#novedades" data-filtro-categoria="perfumes">Perfumes Hombre</a>
+                    <a href="#novedades" data-filtro-categoria="perfumes_mujer">Perfumes Mujer</a>
+                    <a href="#novedades" data-filtro-categoria="relojes">Relojes</a>
+                    <a href="#novedades" data-filtro-categoria="termos">Termos</a>
+                    <a href="#novedades" data-filtro-categoria="zapatillas">Zapatillas</a>
                 </div>
             </div>
             <nav class="nav-links-left">
@@ -85,24 +85,24 @@
     <section id="categorias" class="categorias-section">
         <h2 class="section-title">Nuestras Líneas</h2>
         <div class="categorias-grid">
-            <div class="categoria-card cat-carteras" onclick="filtrarCategoria('carteras')">
+            <a href="#novedades" class="categoria-card cat-carteras" data-filtro-categoria="carteras">
                 <h3>Carteras</h3>
-            </div>
-            <div class="categoria-card cat-perfumes" onclick="filtrarCategoria('perfumes')">
+            </a>
+            <a href="#novedades" class="categoria-card cat-perfumes" data-filtro-categoria="perfumes">
                 <h3>Perfumes Hombre</h3>
-            </div>
-            <div class="categoria-card cat-perfumes-mujer" onclick="filtrarCategoria('perfumes_mujer')">
+            </a>
+            <a href="#novedades" class="categoria-card cat-perfumes-mujer" data-filtro-categoria="perfumes_mujer">
                 <h3>Perfumes Mujer</h3>
-            </div>
-            <div class="categoria-card cat-relojes" onclick="filtrarCategoria('relojes')">
+            </a>
+            <a href="#novedades" class="categoria-card cat-relojes" data-filtro-categoria="relojes">
                 <h3>Relojes</h3>
-            </div>
-            <div class="categoria-card cat-termos" onclick="filtrarCategoria('termos')">
+            </a>
+            <a href="#novedades" class="categoria-card cat-termos" data-filtro-categoria="termos">
                 <h3>Termos</h3>
-            </div>
-            <div class="categoria-card cat-zapatillas" onclick="filtrarCategoria('zapatillas')">
+            </a>
+            <a href="#novedades" class="categoria-card cat-zapatillas" data-filtro-categoria="zapatillas">
                 <h3>Zapatillas</h3>
-            </div>
+            </a>
         </div>
     </section>
 
@@ -202,7 +202,7 @@
     </div>
 
     <script src="supabase-config.js?v=1"></script>
-    <script src="main.js?v=3"></script>
+    <script src="main.js?v=4"></script>
 </body>
 
 </html>
