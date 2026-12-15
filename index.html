@@ -4,8 +4,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Luxepoint USA | Elegancia Urbana Premium</title>
+    <title>LuxePoint USA | Navidad con Estilo</title>
+    <meta name="description" content="Descubre la colección de fiestas de LuxePoint USA: carteras, perfumes, relojes, termos y zapatillas.">
     <link rel="stylesheet" href="css/styles.css?v=5">
+    <link rel="stylesheet" href="css/navidad.css?v=1">
     <!-- Iconos de FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- SDK Mercado Pago -->
@@ -29,9 +31,10 @@
         <button onclick="cerrarSorteoModal()" class="btn-sorteo-action">¡Comprar y Participar Ahora!</button>
     </div>
 </div>
-<body>
+<body class="edicion-navidad">
 
     <!-- BARRA DE NAVEGACIÓN (NAVBAR LIMPIA) -->
+    <div class="navidad-cinta"><span aria-hidden="true">✦</span> EDICIÓN DE FIESTAS 2026 <span aria-hidden="true">✦</span> <a href="#novedades" data-filtro-categoria="ofertas">Descubre las ofertas</a></div>
     <header class="navbar">
         <div class="nav-left">
             <div class="menu-hamburguesa">
@@ -49,7 +52,8 @@
                 </div>
             </div>
             <nav class="nav-links-left">
-                <a href="#categorias">Novedades</a>
+                <a href="#categorias">Colecciones</a>
+                <a href="#novedades" data-filtro-categoria="ofertas" class="nav-ofertas">Ofertas</a>
             </nav>
         </div>
 
@@ -60,6 +64,7 @@
 
         <!-- Derecha: Únicamente el icono del Carrito -->
         <div class="nav-icons">
+            <button type="button" id="abrir-buscador" class="nav-buscar" aria-label="Buscar productos"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Buscar productos</span></button>
             <a href="#" class="icon" id="cart-btn">
                 <i class="fa-solid fa-bag-shopping"></i>
                 <span class="badge">0</span>
@@ -68,46 +73,63 @@
     </header>
 
     <!-- HERO BANNER -->
-    <section class="hero"
-        style="background: linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.85)), url('img/Fondo.png') no-repeat center center/cover; height: 85vh; display: flex; justify-content: center; align-items: center; text-align: center;">
-        <div class="hero-content">
-            <h1
-                style="font-size: 56px; font-weight: 800; margin-bottom: 20px; text-transform: uppercase; letter-spacing: -2px; line-height: 1.1; color: #001F3F !important;">
-                Estilo que Define. <br>Lujo que Inspira.
-            </h1>
-            <p
-                style="font-size: 19px; font-weight: 600; margin-bottom: 35px; max-width: 600px; margin-left: auto; margin-right: auto; color: #111111 !important;">
-                Descubre la fusión perfecta entre la elegancia premium y el espíritu urbano de USA.
-            </p>
-            <a href="#categorias" class="btn-primary">Explorar Colección</a>
-            <a href="#novedades" data-filtro-categoria="ofertas" class="btn-primary btn-hero-ofertas">Ver ofertas</a>
+    <section class="hero hero-navidad" aria-labelledby="titulo-navidad">
+        <div class="hero-navidad-interior">
+            <div class="hero-content">
+                <p class="navidad-kicker"><span></span> LUXEPOINT USA · HOLIDAY EDIT</p>
+                <h1 id="titulo-navidad">Navidad<br><em>con estilo.</em></h1>
+                <p class="navidad-subtitulo">Lujo, elegancia y un toque urbano para esta temporada.</p>
+                <div class="hero-acciones">
+                    <a href="#categorias" class="btn-primary">Ver colección <span aria-hidden="true">›</span></a>
+                    <a href="#novedades" data-filtro-categoria="ofertas" class="btn-primary btn-hero-ofertas"><i class="fa-solid fa-tag" aria-hidden="true"></i> Ofertas</a>
+                </div>
+                <p class="hero-firma">REGALA ESTILO. CELEBRA A TU MANERA.</p>
+            </div>
+            <div class="hero-editorial" aria-hidden="true">
+                <div class="hero-foto hero-foto-principal"><img src="img/carteras/Cartera_tommy_roja.jpeg" alt="" fetchpriority="high"><span>01 / ELEGANCIA</span></div>
+                <div class="hero-foto hero-foto-secundaria"><img src="img/zapatillas/Nike_p6000.jpeg" alt=""><span>02 / URBAN EDIT</span></div>
+                <div class="hero-sello"><span>✦</span> HOLIDAY<br>COLLECTION</div>
+            </div>
         </div>
     </section>
 
     <!-- SECCIÓN DE CATEGORÍAS -->
     <section id="categorias" class="categorias-section">
-        <h2 class="section-title">Nuestras Líneas</h2>
+        <p class="seccion-kicker">ENCUENTRA EL REGALO PERFECTO</p>
+        <h2 class="section-title">Compra por categoría</h2>
         <div class="catalogo-accesos"><a href="#novedades" data-filtro-categoria="todos">Ver todo el catálogo</a><a href="#novedades" data-filtro-categoria="ofertas">Ofertas especiales</a><a href="#novedades" data-filtro-categoria="favoritos">Mis favoritos</a></div>
         <div class="categorias-grid">
             <a href="#novedades" class="categoria-card cat-carteras" data-filtro-categoria="carteras">
-                <h3>Carteras</h3>
+                <h3><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i>Carteras <span aria-hidden="true">›</span></h3>
             </a>
             <a href="#novedades" class="categoria-card cat-perfumes" data-filtro-categoria="perfumes">
-                <h3>Perfumes Hombre</h3>
+                <h3><i class="fa-solid fa-spray-can-sparkles" aria-hidden="true"></i>Perfumes Hombre <span aria-hidden="true">›</span></h3>
             </a>
             <a href="#novedades" class="categoria-card cat-perfumes-mujer" data-filtro-categoria="perfumes_mujer">
-                <h3>Perfumes Mujer</h3>
+                <h3><i class="fa-solid fa-spray-can-sparkles" aria-hidden="true"></i>Perfumes Mujer <span aria-hidden="true">›</span></h3>
             </a>
             <a href="#novedades" class="categoria-card cat-relojes" data-filtro-categoria="relojes">
-                <h3>Relojes</h3>
+                <h3><i class="fa-solid fa-clock" aria-hidden="true"></i>Relojes <span aria-hidden="true">›</span></h3>
             </a>
             <a href="#novedades" class="categoria-card cat-termos" data-filtro-categoria="termos">
-                <h3>Termos</h3>
+                <h3><i class="fa-solid fa-mug-hot" aria-hidden="true"></i>Termos <span aria-hidden="true">›</span></h3>
             </a>
             <a href="#novedades" class="categoria-card cat-zapatillas" data-filtro-categoria="zapatillas">
-                <h3>Zapatillas</h3>
+                <h3><i class="fa-solid fa-shoe-prints" aria-hidden="true"></i>Zapatillas <span aria-hidden="true">›</span></h3>
             </a>
         </div>
+    </section>
+
+    <section class="navidad-destacados" id="ofertas-destacadas" aria-labelledby="titulo-ofertas">
+        <p class="seccion-kicker">DETALLES QUE HACEN LA DIFERENCIA</p>
+        <h2 class="section-title" id="titulo-ofertas">Ofertas destacadas</h2>
+        <div id="ofertas-grid" class="productos-grid destacados-grid"><p role="status">Cargando promociones...</p></div>
+        <div class="destacados-accion"><a href="#novedades" data-filtro-categoria="ofertas" class="btn-primary">Ver todas las ofertas</a></div>
+    </section>
+    <section class="navidad-promociones" aria-labelledby="titulo-promociones">
+        <div class="promo-regalo" aria-hidden="true"><i class="fa-solid fa-gift"></i></div>
+        <div><p class="navidad-kicker">EDICIÓN NAVIDEÑA</p><h2 id="titulo-promociones">Promociones de fin de año</h2><p>Encuentra detalles especiales y celebra con el estilo de LuxePoint USA.</p></div>
+        <a href="#novedades" data-filtro-categoria="ofertas" class="btn-primary">Ver promociones ›</a>
     </section>
 
     <!-- SECCIÓN DE PRODUCTOS (CATÁLOGO) -->
@@ -127,8 +149,14 @@
         </div> <!-- FIN DE PRODUCTOS-GRID -->
     </section>
 
+    <section class="navidad-servicios" aria-label="Información de compra">
+        <div><i class="fa-solid fa-bag-shopping" aria-hidden="true"></i><span><strong>Selección de estilo</strong><small>Explora nuestras colecciones</small></span></div>
+        <div><i class="fa-brands fa-whatsapp" aria-hidden="true"></i><span><strong>Atención por WhatsApp</strong><small>Consulta disponibilidad y pedidos</small></span></div>
+        <div><i class="fa-solid fa-credit-card" aria-hidden="true"></i><span><strong>Opciones de pago</strong><small>Yape, Plin, transferencia y tarjeta</small></span></div>
+    </section>
     <!-- FOOTER -->
     <footer id="contacto">
+        <div class="navidad-footer-marca"><span aria-hidden="true">✦</span><strong>LUXEPOINT USA</strong><p>Felices fiestas · Estilo que define, lujo que inspira.</p></div>
         <div class="redes-sociales">
             <!-- Instagram -->
             <a href="https://www.instagram.com/luxepointusa?igsh=NDJsa3FtOGRhZnVy" target="_blank" rel="noopener noreferrer">
@@ -220,7 +248,7 @@
       <div id="detalle-contenido"></div>
     </dialog>
     <script src="supabase-config.js?v=1"></script>
-    <script src="main.js?v=5"></script>
+    <script src="main.js?v=6"></script>
 </body>
 
 </html>
