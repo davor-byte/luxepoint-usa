@@ -918,3 +918,42 @@ button.icon-menu { background: transparent; border: 0; line-height: 1; padding: 
 #novedades { scroll-margin-top: 90px; }
 .producto-card[hidden] { display: none !important; }
 .categoria-vacia { grid-column: 1 / -1; text-align: center; padding: 30px 10px; color: var(--navy); }
+
+/* LuxePoint 2.0 — catálogo y carrito */
+.btn-hero-ofertas { margin: 8px 0 0 8px; background: var(--navy); color: var(--white); }
+.catalogo-accesos { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin:0 auto 26px; }
+.catalogo-accesos a { color:var(--navy); border:1px solid var(--gold); text-decoration:none; border-radius:5px; padding:10px 16px; font-weight:700; }
+.catalogo-accesos a:hover { background:var(--gold); color:var(--navy); }
+.catalogo-herramientas { display:grid; grid-template-columns:minmax(200px,2fr) repeat(2,minmax(125px,1fr)); gap:14px; background:#f7f7f8; padding:20px; border:1px solid #e6e6e6; border-radius:10px; margin-bottom:14px; align-items:end; }
+.catalogo-herramientas label { display:grid; gap:6px; font-size:13px; color:var(--navy); font-weight:600; }
+.catalogo-herramientas input:not([type=checkbox]),.catalogo-herramientas select { width:100%; min-width:0; padding:11px; font:inherit; border:1px solid #c8ccd1; border-radius:5px; background:white; }
+.catalogo-herramientas .catalogo-check { display:flex; align-items:center; min-height:38px; }
+#limpiar-filtros { background:transparent; border:1px solid var(--navy); border-radius:5px; padding:10px; cursor:pointer; color:var(--navy); font-weight:600; }
+#resultado-catalogo { color:#626b76; margin:0 0 16px; font-size:14px; }
+.productos-grid { grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); align-items:stretch; }
+.producto-card { display:flex; flex-direction:column; }
+.producto-info { flex:1; display:flex; flex-direction:column; }
+.producto-info .btn-add-cart { margin-top:auto; }
+.producto-info .precio { justify-content:center; }
+.foto-producto-btn { width:100%; height:100%; display:flex; align-items:center; justify-content:center; border:0; background:transparent; padding:0; cursor:zoom-in; }
+.foto-producto-btn img { width:100%; height:100%; object-fit:contain; }
+.btn-favorito { position:absolute; right:10px; top:10px; z-index:2; background:white; border:1px solid #dedede; width:38px; height:38px; border-radius:50%; color:#8c1d30; font-size:24px; cursor:pointer; line-height:1; }
+.btn-favorito[aria-pressed=true] { background:#fff0f0; }
+.producto-categoria { font-size:11px; letter-spacing:1px; text-transform:uppercase; color:#666e79; margin:0 0 6px; }
+.stock-alerta { color:#a5211b; font-weight:600; }
+.btn-add-cart:disabled { background:#b9bdc1; color:#444; cursor:not-allowed; }
+.btn-detalle { margin-top:10px; background:none; border:0; color:var(--navy); text-decoration:underline; padding:9px; font-weight:600; cursor:pointer; }
+#detalle-producto { border:1px solid #ddd; border-radius:12px; width:min(760px,94vw); max-height:88vh; overflow:auto; margin:auto; padding:26px; color:var(--navy); }
+#detalle-producto::backdrop { background:#0e1b2ab3; }
+.detalle-cerrar { position:absolute; top:8px; right:10px; border:0; background:#f3f3f3; width:34px; height:34px; border-radius:50%; font-size:23px; cursor:pointer; z-index:1; }
+#detalle-contenido { display:grid; grid-template-columns:1fr 1fr; gap:24px; align-items:center; }
+.detalle-foto { width:100%; max-height:420px; object-fit:contain; }
+.detalle-info h2 { margin:8px 0 15px; font-size:24px; }
+.detalle-info p { margin-bottom:12px; }
+.control-cantidad { display:flex; gap:8px; align-items:center; margin-top:8px; }
+.control-cantidad button { width:30px; height:30px; border:1px solid #c6cbd1; background:#fff; color:var(--navy); border-radius:4px; cursor:pointer; font-size:18px; }
+.control-cantidad button:disabled { opacity:.4; cursor:not-allowed; }
+.ahorro-carrito { color:#176b42; font-weight:700; margin:8px 0; }
+.carrito-nota { color:#666; font-size:12px; margin:8px 0 14px; }
+@media(max-width:768px){.catalogo-herramientas{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px;gap:10px}.catalogo-herramientas label:first-child{grid-column:1/-1}.productos-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.producto-info .precio{justify-content:center}.btn-favorito{width:32px;height:32px;font-size:20px;right:6px;top:6px}}
+@media(max-width:560px){#detalle-contenido{grid-template-columns:1fr;gap:12px}.detalle-foto{max-height:260px}.btn-hero-ofertas{margin-left:0}.producto-card .btn-detalle{font-size:12px}}
