@@ -30,7 +30,7 @@ function nodo(tag,clase,text){const e=document.createElement(tag);if(clase)e.cla
 function precioVenta(p){return Number(p.oferta_activa?p.precio_descuento:p.precio);}
 function guardar(){try{localStorage.setItem('luxepoint_carrito',JSON.stringify(carrito));}catch{} actualizarCarritoUI();}
 function mostrarModal(id,activo){$(id)?.classList.toggle('active',activo);}
-const nombresCategorias={todos:'Catálogo Luxepoint',carteras:'Carteras',perfumes:'Perfumes Hombre',perfumes_mujer:'Perfumes Mujer',relojes:'Relojes',termos:'Termos',zapatillas:'Zapatillas',poleras:'Poleras',ofertas:'Ofertas especiales',favoritos:'Mis favoritos'};
+const nombresCategorias={todos:'Catálogo Luxepoint',carteras:'Carteras',perfumes:'Perfumes Hombre',perfumes_mujer:'Perfumes Mujer',relojes:'Relojes',termos:'Termos',zapatillas:'Zapatillas',ropa:'Ropa',ofertas:'Ofertas especiales',favoritos:'Mis favoritos'};
 function aplicarFiltroCategoria(){
  const seccion=$('novedades'),grid=$('contenedor-productos');if(!seccion||!grid)return;
  const titulo=seccion.querySelector('.section-title');if(titulo)titulo.textContent=nombresCategorias[categoriaActual]||nombresCategorias.todos;
