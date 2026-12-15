@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Luxepoint USA | Elegancia Urbana Premium</title>
-    <link rel="stylesheet" href="css/styles.css?v=4">
+    <link rel="stylesheet" href="css/styles.css?v=5">
     <!-- Iconos de FontAwesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- SDK Mercado Pago -->
@@ -38,6 +38,8 @@
                 <button type="button" class="icon-menu" id="menu-categorias-btn" aria-label="Abrir menú de categorías" aria-expanded="false" aria-controls="menu-categorias-lista"><i class="fa-solid fa-bars" aria-hidden="true"></i></button>
                 <div class="dropdown-categorias" id="menu-categorias-lista">
                     <a href="#novedades" data-filtro-categoria="todos">Todas las Colecciones</a>
+                    <a href="#novedades" data-filtro-categoria="ofertas">Ofertas</a>
+                    <a href="#novedades" data-filtro-categoria="favoritos">Mis favoritos</a>
                     <a href="#novedades" data-filtro-categoria="carteras">Carteras</a>
                     <a href="#novedades" data-filtro-categoria="perfumes">Perfumes Hombre</a>
                     <a href="#novedades" data-filtro-categoria="perfumes_mujer">Perfumes Mujer</a>
@@ -78,12 +80,14 @@
                 Descubre la fusión perfecta entre la elegancia premium y el espíritu urbano de USA.
             </p>
             <a href="#categorias" class="btn-primary">Explorar Colección</a>
+            <a href="#novedades" data-filtro-categoria="ofertas" class="btn-primary btn-hero-ofertas">Ver ofertas</a>
         </div>
     </section>
 
     <!-- SECCIÓN DE CATEGORÍAS -->
     <section id="categorias" class="categorias-section">
         <h2 class="section-title">Nuestras Líneas</h2>
+        <div class="catalogo-accesos"><a href="#novedades" data-filtro-categoria="todos">Ver todo el catálogo</a><a href="#novedades" data-filtro-categoria="ofertas">Ofertas especiales</a><a href="#novedades" data-filtro-categoria="favoritos">Mis favoritos</a></div>
         <div class="categorias-grid">
             <a href="#novedades" class="categoria-card cat-carteras" data-filtro-categoria="carteras">
                 <h3>Carteras</h3>
@@ -109,6 +113,14 @@
     <!-- SECCIÓN DE PRODUCTOS (CATÁLOGO) -->
     <section id="novedades" class="productos-section">
         <h2 class="section-title">Catálogo Luxepoint</h2>
+        <div class="catalogo-herramientas" role="search">
+          <label>Buscar producto<input id="buscar-catalogo" type="search" placeholder="Nombre, marca o descripción..." autocomplete="off"></label>
+          <label>Ordenar<select id="orden-catalogo"><option value="original">Recomendados</option><option value="precio-asc">Menor precio</option><option value="precio-desc">Mayor precio</option><option value="descuento">Mayor descuento</option><option value="nombre">Nombre A–Z</option></select></label>
+          <label>Precio máximo (S/)<input id="max-precio" type="number" min="0" step="0.01" placeholder="Sin límite"></label>
+          <label class="catalogo-check"><input id="solo-stock" type="checkbox"> Solo disponibles</label>
+          <button type="button" id="limpiar-filtros">Limpiar filtros</button>
+        </div>
+        <p id="resultado-catalogo" role="status" aria-live="polite"></p>
 
         <div class="productos-grid" id="contenedor-productos">
             <p id="estado-catalogo" role="status">Cargando catálogo...</p>
@@ -153,6 +165,8 @@
                     <span>Total:</span>
                     <strong id="total-carrito">S/. 0.00</strong>
                 </div>
+                <p id="ahorro-carrito" class="ahorro-carrito" hidden></p>
+                <p class="carrito-nota">Los productos del carrito no reservan stock. Confirma disponibilidad antes de pagar.</p>
                 <button class="btn-checkout" id="btn-ir-checkout">Proceder al Pago</button>
             </div>
         </div>
@@ -201,8 +215,12 @@
         </div>
     </div>
 
+    <dialog id="detalle-producto" aria-labelledby="detalle-titulo">
+      <button class="detalle-cerrar" type="button" aria-label="Cerrar detalles">×</button>
+      <div id="detalle-contenido"></div>
+    </dialog>
     <script src="supabase-config.js?v=1"></script>
-    <script src="main.js?v=4"></script>
+    <script src="main.js?v=5"></script>
 </body>
 
 </html>
