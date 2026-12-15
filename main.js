@@ -109,6 +109,7 @@ function actualizarCarritoUI(){
  const ahorro=carrito.reduce((s,x)=>{const p=catalogo.find(p=>p.id===x.id);return s+(p?Math.max(0,Number(p.precio)-x.precio)*x.cantidad:0);},0);if($('ahorro-carrito')){$('ahorro-carrito').hidden=ahorro<=0;$('ahorro-carrito').textContent='Ahorras '+money(ahorro);}
 }
 async function enviarPedidoWhatsApp(metodoForzado=null){
+ if(MODO_VISTA_PREVIA){alert('Vista previa: no se registrarán pedidos ni se enviarán mensajes.');return;}
  if(enviando)return;if(!listo||!carrito.length){alert('El catálogo o carrito no está disponible.');return;}const form=$('form-checkout');if(!form.reportValidity())return;
  enviando=true;const botones=[...form.querySelectorAll('button')];botones.forEach(b=>b.disabled=true);
  try{
@@ -125,6 +126,7 @@ async function enviarPedidoWhatsApp(metodoForzado=null){
 }
 function pagarConMercadoPago(){return enviarPedidoWhatsApp('Tarjeta');}
 document.addEventListener('DOMContentLoaded',()=>{
+ if(MODO_VISTA_PREVIA){const aviso=nodo('p',null,'VISTA DE PRUEBAS · Catálogo real, pedidos deshabilitados');aviso.style.cssText='background:#f7e4aa;color:#352a17;text-align:center;padding:10px;font-size:13px;font-weight:700';aviso.setAttribute('role','status');document.body.prepend(aviso);const pago=$('btn-ir-checkout');if(pago){pago.textContent='Modo prueba · Sin pedidos reales';pago.disabled=true;}}
  iniciarMenuCategorias();iniciarHerramientas();$('abrir-buscador')?.addEventListener('click',()=>{filtrarCategoria('todos');$('buscar-catalogo')?.focus({preventScroll:true});});actualizarCarritoUI();cargarCatalogo().then(()=>{const id=new URLSearchParams(location.search).get('producto');if(id&&catalogo.some(p=>p.id===id)){filtrarCategoria('todos');abrirDetalle(id);}}).catch(error=>{listo=false;const el=$('estado-catalogo');if(el)el.textContent='No se pudo cargar el catálogo. Actualiza la página para reintentar.';const ofertas=$('ofertas-grid');if(ofertas)ofertas.replaceChildren(nodo('p','categoria-vacia','No se pudieron cargar las promociones. Actualiza la página para reintentar.'));console.error(error);});
  $('cart-btn')?.addEventListener('click',e=>{e.preventDefault();mostrarModal('modal-carrito',true);});
  $('cerrar-carrito')?.addEventListener('click',()=>mostrarModal('modal-carrito',false));$('cerrar-checkout')?.addEventListener('click',()=>mostrarModal('modal-checkout',false));
