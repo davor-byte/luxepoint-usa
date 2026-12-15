@@ -76,7 +76,7 @@ body {
     z-index: 1001;
 }
 
-.menu-hamburguesa:hover .dropdown-categorias {
+.menu-hamburguesa.is-open .dropdown-categorias {
     display: block;
 }
 
@@ -909,3 +909,12 @@ footer {
 .precio-original { color: var(--text-muted, #666); font-size: .78em; font-weight: 500; text-decoration: line-through; white-space: nowrap; }
 .precio-oferta { color: #b42318; font-weight: 800; white-space: nowrap; }
 .etiqueta-oferta { background: #b42318; color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 4px; white-space: nowrap; }
+
+/* Navegación de categorías por clic, teclado y toque */
+button.icon-menu { background: transparent; border: 0; line-height: 1; padding: 12px 8px; }
+.categoria-card { text-decoration: none; }
+.categoria-card::before { pointer-events: none; }
+.categoria-card:focus-visible, .icon-menu:focus-visible, .dropdown-categorias a:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+#novedades { scroll-margin-top: 90px; }
+.producto-card[hidden] { display: none !important; }
+.categoria-vacia { grid-column: 1 / -1; text-align: center; padding: 30px 10px; color: var(--navy); }
