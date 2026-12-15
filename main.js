@@ -9,7 +9,43 @@ function nodo(tag,clase,text){const e=document.createElement(tag);if(clase)e.cla
 function precioVenta(p){return Number(p.oferta_activa?p.precio_descuento:p.precio);}
 function guardar(){try{localStorage.setItem('luxepoint_carrito',JSON.stringify(carrito));}catch{} actualizarCarritoUI();}
 function mostrarModal(id,activo){$(id)?.classList.toggle('active',activo);}
-function filtrarCategoria(categoria){categoriaActual=categoria;document.querySelectorAll('.producto-card').forEach(c=>{c.hidden=categoria!=='todos'&&c.dataset.categoria!==categoria;c.style.display=c.hidden?'none':'';});$('novedades')?.scrollIntoView({behavior:'smooth'});}
+const nombresCategorias={todos:'Catálogo Luxepoint',carteras:'Carteras',perfumes:'Perfumes Hombre',perfumes_mujer:'Perfumes Mujer',relojes:'Relojes',termos:'Termos',zapatillas:'Zapatillas'};
+function aplicarFiltroCategoria(){
+ const seccion=$('novedades');
+ if(!seccion)return;
+ const titulo=seccion.querySelector('.section-title');if(titulo)titulo.textContent=nombresCategorias[categoriaActual]||nombresCategorias.todos;
+ let visibles=0;
+ document.querySelectorAll('.producto-card').forEach(c=>{c.hidden=categoriaActual!=='todos'&&c.dataset.categoria!==categoriaActual;c.style.display=c.hidden?'none':'';if(!c.hidden)visibles++;});
+ const grid=$('contenedor-productos');if(!grid)return;
+ let vacio=$('categoria-vacia');
+ if(listo&&visibles===0){if(!vacio){vacio=nodo('p','categoria-vacia','No hay productos en esta categoría.');vacio.id='categoria-vacia';grid.append(vacio);}}
+ else vacio?.remove();
+}
+function filtrarCategoria(categoria){
+ categoriaActual=Object.hasOwn(nombresCategorias,categoria)?categoria:'todos';
+ const seccion=$('novedades');
+ if(!seccion)return;
+ // La hoja de estilos oculta el catálogo hasta seleccionar una colección.
+ seccion.style.display='block';
+ aplicarFiltroCategoria();
+ cerrarMenuCategorias();
+ seccion.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function cerrarMenuCategorias(){
+ const menu=document.querySelector('.menu-hamburguesa');
+ menu?.classList.remove('is-open');
+ $('menu-categorias-btn')?.setAttribute('aria-expanded','false');
+}
+function iniciarMenuCategorias(){
+ const menu=document.querySelector('.menu-hamburguesa'),btn=$('menu-categorias-btn');
+ btn?.addEventListener('click',()=>{const abierto=menu.classList.toggle('is-open');btn.setAttribute('aria-expanded',String(abierto));});
+ document.addEventListener('click',e=>{
+  const enlace=e.target.closest('[data-filtro-categoria]');
+  if(enlace){e.preventDefault();filtrarCategoria(enlace.dataset.filtroCategoria);return;}
+  if(menu&&!menu.contains(e.target))cerrarMenuCategorias();
+ });
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu?.classList.contains('is-open')){cerrarMenuCategorias();btn?.focus();}});
+}
 function mostrarCatalogo(){
  const grid=$('contenedor-productos');grid.replaceChildren();
  for(const p of catalogo){
@@ -22,7 +58,7 @@ function mostrarCatalogo(){
   const btn=nodo('button','btn-add-cart',p.stock===0?'Agotado':'Añadir al carrito');btn.disabled=p.stock===0;btn.addEventListener('click',()=>agregarAlCarrito(p.id));info.append(btn);card.append(foto,info);grid.append(card);
   card.hidden=categoriaActual!=='todos'&&p.categoria!==categoriaActual;card.style.display=card.hidden?'none':'';
  }
- if(!catalogo.length)grid.append(nodo('p',null,'No hay productos disponibles.'));
+ aplicarFiltroCategoria();
 }
 async function cargarCatalogo(){
  const data=await apiSupabase('/rest/v1/productos?select=id,nombre,categoria,imagen,etiqueta,descripcion,precio,precio_descuento,oferta_activa,stock&activo=eq.true&order=orden.asc,nombre.asc');
@@ -57,7 +93,7 @@ async function enviarPedidoWhatsApp(metodoForzado=null){
 }
 function pagarConMercadoPago(){return enviarPedidoWhatsApp('Tarjeta');}
 document.addEventListener('DOMContentLoaded',()=>{
- actualizarCarritoUI();cargarCatalogo().catch(error=>{listo=false;const el=$('estado-catalogo');if(el)el.textContent='No se pudo cargar el catálogo. Actualiza la página para reintentar.';console.error(error);});
+ iniciarMenuCategorias();actualizarCarritoUI();cargarCatalogo().catch(error=>{listo=false;const el=$('estado-catalogo');if(el)el.textContent='No se pudo cargar el catálogo. Actualiza la página para reintentar.';console.error(error);});
  $('cart-btn')?.addEventListener('click',e=>{e.preventDefault();mostrarModal('modal-carrito',true);});
  $('cerrar-carrito')?.addEventListener('click',()=>mostrarModal('modal-carrito',false));$('cerrar-checkout')?.addEventListener('click',()=>mostrarModal('modal-checkout',false));
  $('btn-ir-checkout')?.addEventListener('click',()=>{if(!listo||!carrito.length){alert('Tu carrito no está disponible o está vacío.');return;}mostrarModal('modal-carrito',false);mostrarModal('modal-checkout',true);});
