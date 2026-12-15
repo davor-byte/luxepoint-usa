@@ -24,7 +24,7 @@
 .seccion-kicker{font-size:10px;font-weight:700;letter-spacing:2.5px;color:#8b5a34;text-align:center;margin-bottom:10px}
 .edicion-navidad .section-title{font-family:Georgia,'Times New Roman',serif;font-size:clamp(25px,3.3vw,38px)!important;letter-spacing:.6px;font-weight:500;text-transform:none;margin-bottom:30px;color:#112333}
 .edicion-navidad .section-title:after{height:1px;width:90px;background:#b68c4b;bottom:-12px}
-.edicion-navidad .categorias-grid{max-width:1420px;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.edicion-navidad .categorias-grid{max-width:1420px;grid-template-columns:repeat(7,minmax(0,1fr));gap:14px}
 .edicion-navidad .categoria-card{height:165px;border-radius:9px;border:1px solid #b98b5350;align-items:end;justify-content:flex-start;box-shadow:0 8px 15px #201a1510;transition:transform .2s,box-shadow .2s}
 .edicion-navidad .categoria-card:before{background:linear-gradient(0deg,#071624f2 0%,#15232985 35%,#14202b10 85%)}
 .edicion-navidad .categoria-card:hover:before{background:linear-gradient(0deg,#6f2035f5 0%,#1b29394d 65%,transparent)}
