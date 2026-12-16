@@ -18,13 +18,13 @@ async function seguro(fn){if(ocupado)return;ocupado=true;try{await fn();}catch(e
 function assertAdmin(){if(!token&&!demo)throw Error('Inicia sesión.');}
 function limpiarFoto(){revisionFoto++;pendingPhoto=null;if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=null;$('form-producto').querySelector('button[type="submit"],button:not([type])').disabled=false;$('foto').value='';$('foto-info').textContent='Se reduce automáticamente antes de subirla.';}
 function cerrarEditor(){limpiarFoto();editOriginal=null;$('form-producto').hidden=true;}
-function cerrar(){token=null;demo=false;productos=[];categorias=[];costos.clear();pedidoDemo=[];seleccion.clear();reporte=null;pagina=0;cerrarEditor();$('panel').hidden=true;$('login').hidden=false;$('lista-productos').replaceChildren();$('lista-pedidos').replaceChildren();$('alertas-stock').replaceChildren();$('ranking').replaceChildren();$('form-login').reset();$('filtrar-pedidos').value='';$('buscar').value='';$('filtrar-stock').value='';$('exportar-pedidos').disabled=true;}
+function cerrar(){limpiarHoja();token=null;demo=false;productos=[];categorias=[];costos.clear();pedidoDemo=[];seleccion.clear();reporte=null;pagina=0;cerrarEditor();$('panel').hidden=true;$('login').hidden=false;$('lista-productos').replaceChildren();$('lista-pedidos').replaceChildren();$('alertas-stock').replaceChildren();$('ranking').replaceChildren();$('form-login').reset();$('filtrar-pedidos').value='';$('buscar').value='';$('filtrar-stock').value='';$('exportar-pedidos').disabled=true;}
 if(!permitReal){$('form-login').hidden=true;$('login-info').textContent='Vista previa aislada. Puedes probar todas las herramientas con datos de ejemplo sin modificar el inventario real.';}
 $('form-login').onsubmit=e=>{e.preventDefault();seguro(async()=>{try{if(!permitReal)throw Error('Acceso real deshabilitado en esta vista previa.');const data=await request('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:$('email').value.trim(),password:$('password').value})},null);token=data.access_token;const admin=await request('/rest/v1/administradores?select=user_id');if(!admin?.length)throw Error('La cuenta no está autorizada como administradora.');$('password').value='';await abrir();aviso('Sesión iniciada.');}catch(e){cerrar();throw e;}});};
 $('demo').onclick=()=>seguro(async()=>{demo=true;crearDemo();await abrir();aviso('Demostración activa: todos los cambios son temporales.');});
 $('salir').onclick=()=>seguro(async()=>{try{if(token&&!demo)await request('/auth/v1/logout',{method:'POST'});}finally{cerrar();aviso('Sesión cerrada.');}});
-async function abrir(){$('login').hidden=true;$('panel').hidden=false;$('modo').textContent=demo?'MODO DEMO · Datos de ejemplo, no se guardan cambios reales.':'Sesión privada · Inventario real';await cargar();}
-$('refrescar').onclick=()=>seguro(async()=>{await cargar();aviso('Datos actualizados.');});
+async function abrir(){$('login').hidden=true;$('panel').hidden=false;$('modo').textContent=demo?'MODO DEMO · Datos de ejemplo, no se guardan cambios reales.':'Sesión privada · Inventario real';await cargar();await cargarConfiguracionHoja();}
+$('refrescar').onclick=()=>seguro(async()=>{await cargar();await cargarConfiguracionHoja();aviso('Datos actualizados.');});
 const umbral=p=>Number(costos.get(p.id)?.umbral_stock??1);
 const costo=p=>costos.get(p.id)?.costo_unitario??null;
 function bajo(p){return p.activo&&Number(p.stock)<=umbral(p);}
@@ -59,3 +59,42 @@ const inventory=()=>[['Producto','Categoría','Precio normal PEN','Oferta PEN','
 $('exportar-inventario').onclick=()=>seguro(()=>descargar('LuxePoint-inventario.xlsx',[{name:'Inventario',rows:inventory()}]));
 $('exportar-pedidos').onclick=()=>seguro(()=>{if(!reporte||reporte.mes!==$('mes-reporte').value)throw Error('Actualiza el reporte.');const {mes,rows,r}=reporte;descargar('LuxePoint-ventas-'+mes+'.xlsx',[{name:'Resumen',rows:[['Mes de creación',mes],['Ventas confirmadas PEN',r.ventas],['Margen bruto conocido PEN',r.bruto],['Ingresos con costo conocido PEN',r.ingresosConCosto],['Unidades sin costo histórico',r.faltantes],['Pedidos confirmados',r.confirmados],['Pendientes',r.pendientes],['Nota','Margen parcial si faltan costos; no incluye envío, impuestos ni comisiones.']]},{name:'Pedidos',rows:[['Referencia','Creado UTC','Pagado UTC','Estado','Método','Total PEN'],...rows.map(p=>[p.id,p.creado,p.pagado_en??'',p.estado,p.metodo,Number(p.total)])]},{name:'Detalle',rows:[['Pedido','Estado','Producto','Unidades','Precio PEN','Costo histórico PEN','Subtotal PEN','Margen bruto PEN'],...rows.flatMap(p=>p.items.map(i=>[p.id,p.estado,i.nombre,Number(i.cantidad),Number(i.precio),C.conocido(i.costo_unitario)?Number(i.costo_unitario):'',Number(i.cantidad)*Number(i.precio),C.conocido(i.costo_unitario)?Math.round((Number(i.precio)-Number(i.costo_unitario))*Number(i.cantidad)*100)/100:'']))]},{name:'Más vendidos',rows:[['Producto','Unidades','Ventas PEN'],...r.top.map(i=>[i.nombre,i.unidades,i.ventas])]},{name:'Inventario actual',rows:inventory()}]);});
 function crearDemo(){categorias=[{id:'relojes',nombre:'Relojes'},{id:'ropa',nombre:'Ropa'},{id:'carteras',nombre:'Carteras'}];const base=[['Set Polo Gold','relojes',169,129,2,82,'img/relojes/relol_con_cruz.jpeg'],['Polera Calvin Klein','ropa',149,89,1,55,'img/poleras/calvin-klein-m.webp'],['Pantalón GAP','ropa',239,189,0,115,'img/ropa/pantalon-gap-m.webp'],['Kipling Soft Sand','carteras',259,229,5,null,'img/carteras/kipling-minta-l-up-b-soft-sand.webp']];productos=base.map((v,i)=>({id:'demo-producto-'+i,nombre:v[0],categoria:v[1],precio:v[2],precio_descuento:v[3],stock:v[4],imagen:v[6],activo:true,oferta_activa:true,orden:i,etiqueta:'',descripcion:''}));costos=new Map(productos.map((p,i)=>[p.id,{costo_unitario:base[i][5],umbral_stock:1}]));const mes=C.mesPeru(),[desde]=C.limitesMes(mes);pedidoDemo=[{id:'demo-pedido-001',creado:desde,pagado_en:desde,estado:'entregado',metodo:'Yape/Plin',total:258,items:[{id:productos[0].id,nombre:productos[0].nombre,cantidad:2,precio:129,costo_unitario:82}]},{id:'demo-pedido-002',creado:desde,pagado_en:desde,estado:'pagado',metodo:'Transferencia',total:229,items:[{id:productos[3].id,nombre:productos[3].nombre,cantidad:1,precio:229,costo_unitario:null}]},{id:'demo-pedido-003',creado:desde,estado:'pendiente',metodo:'Yape/Plin',total:89,items:[{id:productos[1].id,nombre:productos[1].nombre,cantidad:1,precio:89}]}];}
+
+
+let hojaActiva=false;
+function limpiarHoja(){
+ hojaActiva=false;const s=$('sheets-secret');if(s)s.value='';
+ $('sheets-secret-section').hidden=true;$('sheets-config').hidden=true;$('sheets-open').hidden=true;$('sheets-open').removeAttribute('href');$('sheets-url').value='';$('sheets-status').textContent='Comprobando conexión…';
+}
+function urlHoja(value){let u;try{u=new URL(value.trim());}catch{throw Error('Pega el enlace de una hoja válida de Google.');}
+ const m=u.pathname.match(/^\/spreadsheets\/d\/([A-Za-z0-9_-]{10,100})(?:\/edit)?\/?$/);
+ if(u.origin!=='https://docs.google.com'||!m||u.username||u.password)throw Error('Pega el enlace de una hoja válida de Google.');
+ return 'https://docs.google.com/spreadsheets/d/'+m[1]+'/edit';
+}
+async function cargarConfiguracionHoja(){
+ if(demo){limpiarHoja();$('sheets-status').textContent='La conexión real a Google Sheets no está disponible en la demostración.';$('sheets-refresh').disabled=true;return;}
+ if(!token||!permitReal)return;
+ $('sheets-refresh').disabled=false;
+ try{
+  const cfg=await request('/rest/v1/rpc/admin_sheets_config',{method:'POST',body:'{}'});
+  hojaActiva=Boolean(cfg?.activa);$('sheets-config').hidden=false;$('sheets-disconnect').hidden=!hojaActiva;
+  $('sheets-open').hidden=!cfg?.url;$('sheets-connect').textContent=hojaActiva?'Regenerar clave de conexión':'Generar clave de conexión';
+  if(cfg?.url){const url=urlHoja(cfg.url);$('sheets-open').href=url;$('sheets-url').value=url;}
+  else{$('sheets-open').removeAttribute('href');}
+  $('sheets-status').textContent=hojaActiva?(cfg.ultima_consulta?'Conectada · Última consulta a Supabase: '+new Date(cfg.ultima_consulta).toLocaleString('es-PE',{timeZone:'America/Lima'})+' (Perú). Consulta la última actualización de la hoja en su Dashboard.':'Clave generada · Pendiente de configurar y ejecutar Google Apps Script.'):'Sin conexión configurada. Mantén la hoja privada.';
+ }catch{limpiarHoja();$('sheets-status').textContent='Conexión a reportes no disponible. Puedes seguir descargando Excel.';}
+}
+$('sheets-refresh').onclick=()=>seguro(cargarConfiguracionHoja);
+$('sheets-connect').onclick=()=>seguro(async()=>{
+ assertAdmin();if(demo)throw Error('No disponible en demo.');const url=urlHoja($('sheets-url').value);
+ if(hojaActiva&&!confirm('Al generar otra clave, la anterior dejará de funcionar. ¿Continuar?'))return;
+ const cfg=await request('/rest/v1/rpc/admin_sheets_connect',{method:'POST',body:JSON.stringify({p_url:url})});
+ if(!cfg?.token)throw Error('No se generó la clave.');$('sheets-secret').value=cfg.token;$('sheets-secret-section').hidden=false;
+ await cargarConfiguracionHoja();aviso('Clave exclusiva de reportes generada. Copia la clave a tu Apps Script.');
+});
+$('sheets-copy').onclick=()=>seguro(async()=>{const s=$('sheets-secret');if(!s.value)throw Error('No hay clave visible.');await navigator.clipboard.writeText(s.value);aviso('Clave copiada. Pégala únicamente en Google Apps Script.');});
+$('sheets-hide').onclick=()=>{$('sheets-secret').value='';$('sheets-secret-section').hidden=true;};
+$('sheets-disconnect').onclick=()=>seguro(async()=>{
+ assertAdmin();if(demo||!confirm('La hoja dejará de recibir datos. Los datos ya exportados se conservarán en Google Sheets. ¿Desconectar?'))return;
+ await request('/rest/v1/rpc/admin_sheets_disconnect',{method:'POST',body:'{}'});limpiarHoja();await cargarConfiguracionHoja();aviso('Conexión revocada.');
+});
